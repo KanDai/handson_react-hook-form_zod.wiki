@@ -354,6 +354,7 @@ const {
 <details>
   <summary>参考例</summary>
 
+```App.tsx
 <form
     method="post"
     onSubmit={handleSubmit(onSubmit)}
@@ -443,6 +444,8 @@ const {
         送信する
     </button>
 </form>
+```
+
 </details>
 
 ## 時間があれば
