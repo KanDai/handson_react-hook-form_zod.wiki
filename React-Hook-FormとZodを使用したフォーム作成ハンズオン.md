@@ -1,8 +1,26 @@
-Welcome to the handson_react-hook-form_zod wiki!
-
 ## イントロダクション
 
-説明
+ChatGPTに聞いてみた
+
+
+- [React Hook Form](https://react-hook-form.com/)
+
+```
+react-hook-form は、React ベースのフォームを簡単に管理するためのライブラリです。このライブラリは、フォームのデータ管理、バリデーション、およびエラーハンドリングを効率的に実装するのに役立ちます。
+```
+
+- [Zod](https://zod.dev/)
+
+```
+Zod は、型安全なスキーマ検証と TypeScript 型の生成を行うためのライブラリです。JavaScript や TypeScript でのデータ検証のニーズに対応することを目的としています。Zod は、データ検証の過程で生成される型を TypeScript の型システムと統合することで、型安全を確保するのが特徴です。
+
+Zod の主な特徴は以下のとおりです：
+
+型安全: Zod のスキーマは TypeScript 型を生成するため、検証されるデータの形状を確実に把握できます。
+カスタムバリデータ: 独自のバリデーションロジックを追加することができます。
+エラーメッセージ: 人間が読める形式のエラーメッセージを生成します。
+柔軟性: オプショナルなフィールド、配列、オブジェクトなど、様々なデータ構造の検証をサポートします。
+```
 
 ## セットアップ
 
@@ -261,13 +279,177 @@ const {
 
 ## Zodを使ったバリデーションスキーマの定義
 
-Zodの導入と基本的な概念の解説
-フォームの各フィールドに対するZodスキーマの定義
+Zodを使ってみます。
+
+`src/schema/form.ts` というファイルを作って以下のように定義します
+
+```form.ts
+import { z } from 'zod'
+
+export const FormInputSchema = z.object({
+    name: z
+        .string()
+        .min(1, { message: 'お名前は必須です' })
+        .max(20, { message: 'お名前は20文字以内で入力してください' }),
+    email: z
+        .string()
+        .min(1, { message: 'メールアドレスは必須です' })
+        .email({ message: 'メールアドレスの形式で入力してください' }),
+    age: z
+        .number({
+            invalid_type_error: '年齢は数値で入力してください',
+        })
+        .min(18, { message: '18歳以上99歳以下で入力してください' })
+        .max(99, { message: '18歳以上99歳以下で入力してください' }),
+    content: z.string().min(1, { message: 'お問い合わせ内容は必須です' }),
+    agree: z.literal('true', {
+        errorMap: () => ({
+            message: '個人情報取り扱いに同意する必要があります',
+        }),
+    }),
+})
+export type FormInputType = z.infer<typeof FormInputSchema>
+```
 
 ## バリデーションの統合
 
-React Hook FormとZodの連携方法の解説
-フォームの送信ボタンを押した際のバリデーション処理の実装
-エラーメッセージの表示
+React Hook Formと統合します。
+`App.tsx` で以下を読み込みます。
+
+```App.tsx
+import { zodResolver } from '@hookform/resolvers/zod'
+import { FormInputSchema, FormInputType } from './schema/form'
+```
+
+`useForm` を以下のようにします。
+
+```App.tsx
+const {
+    register,
+    handleSubmit,
+    formState: { errors },
+} = useForm<FormInputType>({
+    resolver: zodResolver(FormInputSchema),
+})
+```
+
+`register` に書いていたバリデーションルールを削除します。エラーもタイプ毎に書いていたものが必要なくなるのでスッキリかけます。
+
+```App.tsx
+<label className="flex flex-col space-y-1">
+    <div className="text-sm font-bold mb-1">お名前</div>
+    <input
+        type="text"
+        {...register('name')}
+        className="text-gray-800 mt-4 rounded-md border py-2 px-3"
+        placeholder="例）山田 太郎"
+    />
+    {errors.name && (
+        <div className="text-red-500 pl-1 pt-1 text-xs">
+            {errors.name.message}
+        </div>
+    )}
+</label>
+```
+
+他の項目も修正して試してみましょう。
+
+※　年齢のところをオプショナルにするのが上手くいかなかったのでわかる人教えてください
+
+<details>
+  <summary>参考例</summary>
+
+<form
+    method="post"
+    onSubmit={handleSubmit(onSubmit)}
+    className="flex flex-col space-y-10"
+>
+    <label className="flex flex-col space-y-1">
+        <div className="text-sm font-bold mb-1">お名前</div>
+        <input
+            type="text"
+            {...register('name')}
+            className="text-gray-800 mt-4 rounded-md border py-2 px-3"
+            placeholder="例）山田 太郎"
+        />
+        {errors.name && (
+            <div className="text-red-500 pl-1 pt-1 text-xs">
+                {errors.name.message}
+            </div>
+        )}
+    </label>
+    <label className="flex flex-col space-y-1">
+        <div className="text-sm font-bold mb-1">メールアドレス</div>
+        <input
+            type="text"
+            {...register('email')}
+            className="text-gray-800 mt-4 rounded-md border py-2 px-3"
+            placeholder="例）mail@example.com"
+        />
+        {errors.email && (
+            <div className="text-red-500 pl-1 pt-1 text-xs">
+                {errors.email.message}
+            </div>
+        )}
+    </label>
+
+    <label className="flex flex-col space-y-1">
+        <div className="text-sm font-bold mb-1">年齢</div>
+        <input
+            type="text"
+            {...register('age', { valueAsNumber: true })}
+            className="text-gray-800 mt-4 rounded-md border py-2 px-3"
+        />
+        {errors.age && (
+            <div className="text-red-500 pl-1 pt-1 text-xs">
+                {errors.age.message}
+            </div>
+        )}
+    </label>
+
+    <label className="flex flex-col space-y-1">
+        <div className="text-sm font-bold mb-1">
+            お問い合わせ内容
+        </div>
+        <textarea
+            {...register('content')}
+            className="h-36 border px-2 py-1"
+        ></textarea>
+        {errors.content && (
+            <div className="text-red-500 pl-1 pt-1 text-xs">
+                {errors.content.message}
+            </div>
+        )}
+    </label>
+
+    <div className="flex flex-col items-center space-y-1">
+        <div className="flex flex-row items-center space-x-2">
+            <label className="flex flex-row items-center space-x-2">
+                <input
+                    type="checkbox"
+                    {...register('agree')}
+                    value="true"
+                    className="h-5 w-5"
+                />
+                <p>個人情報取り扱いに同意する</p>
+                {errors.agree && (
+                    <div className="text-red-500 pl-1 pt-1 text-xs">
+                        {errors.agree.message}
+                    </div>
+                )}
+            </label>
+        </div>
+    </div>
+    <button
+        type="submit"
+        disabled={false}
+        className="bg-slate-800 hover:bg-slate-600 rounded px-4 py-2 text-white  disabled:bg-gray-300 md:self-center"
+    >
+        送信する
+    </button>
+</form>
+</details>
 
 ## 時間があれば
+
+色々いじってみてください
