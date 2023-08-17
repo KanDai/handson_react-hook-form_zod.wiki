@@ -2,7 +2,6 @@
 
 ChatGPTに聞いてみた
 
-
 [React Hook Form](https://react-hook-form.com/)
 
 react-hook-form は、React ベースのフォームを簡単に管理するためのライブラリです。このライブラリは、フォームのデータ管理、バリデーション、およびエラーハンドリングを効率的に実装するのに役立ちます。
@@ -75,7 +74,7 @@ function App() {
 入力項目をReact Hook Formの項目として登録していきます。
 `name` 属性のところを `{...register('name')}` のようにします。
 
-```
+```App.tsx
 <input
     type="text"
     {...register('name')}
@@ -107,7 +106,7 @@ const {
 `register`　に対してバリデーションルールを設定してエラーの表示も追加します。
 例えば、名前は必須で20文字以内というルールだと以下のように書きます。
 
-```
+```App.tsx
 <label className="flex flex-col space-y-1">
     <div className="text-sm font-bold mb-1">お名前</div>
     <input
